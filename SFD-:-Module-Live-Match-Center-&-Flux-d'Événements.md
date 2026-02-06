@@ -112,6 +112,9 @@
     "display_text": "But annulé - Hors jeu"
   }
 }
+
+---
+
 ```
 ### 7. Critères d'Acceptation (Gherkin)
 ```gherkin
@@ -134,8 +137,10 @@ Scenario: Filtrage Touche
   When Une "Touche" est signalée par le provider
   Then Aucun événement n'est ajouté au flux (Filtrage Backend actif)
 
+---
+
 ### 8. Diagramme de Séquence (Architecture Proxy)
-```mermaid``
+```mermaid
 sequenceDiagram
     autonumber
     participant App as App Mobile
