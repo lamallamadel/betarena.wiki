@@ -130,3 +130,36 @@ Scenario: Modification de mise sur Score Exact réussie
   Then Le système accepte la transaction
   And Mon nouveau solde est de 30 Coins
   # Calcul : Solde initial (50) + Remboursement (100) - Nouvelle Mise (120) = 30.
+
+sequenceDiagram
+    autonumber
+    actor User as Joueur
+    participant API as Backend API
+    participant Wallet as Service Wallet
+    participant DB as Base de Données
+
+    Note over User, DB: Scénario : Modification d'un score exact (Mise 100 -> Mise 150)
+
+    User->>API: POST /predict (MatchID, Score="2-1", Mise=150)
+    
+    rect rgb(30, 30, 30)
+        Note right of API: Début Transaction Atomique
+        API->>DB: Récupérer ancien pari (Mise=100)
+        
+        par Remboursement théorique
+            API->>Wallet: Créditer(User, 100)
+        and Vérification Solde
+            Wallet-->>API: Nouveau Solde calculé
+        end
+        
+        alt Solde < 150
+            API->>Wallet: Rollback (Annuler crédit)
+            API-->>User: Erreur 400 "Fonds insuffisants"
+        else Solde >= 150
+            API->>Wallet: Débiter(User, 150)
+            API->>DB: UPDATE predictions SET score="2-1", mise=150
+            
+            Note right of API: Commit Transaction
+            API-->>User: Succès 200 "Pari modifié"
+        end
+    end
