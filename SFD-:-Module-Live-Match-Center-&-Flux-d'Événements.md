@@ -112,10 +112,10 @@
     "display_text": "But annulé - Hors jeu"
   }
 }
+```
 
 ---
 
-```
 ### 7. Critères d'Acceptation (Gherkin)
 ```gherkin
 Scenario: Réception d'un But
@@ -136,7 +136,7 @@ Scenario: Filtrage Touche
   Given Le match est en cours
   When Une "Touche" est signalée par le provider
   Then Aucun événement n'est ajouté au flux (Filtrage Backend actif)
-
+```
 ---
 
 ### 8. Diagramme de Séquence (Architecture Proxy)
