@@ -107,7 +107,7 @@ Scenario: Scalabilité de la mise à jour
 
 ### 6. Diagramme de sequence (Mathematica)
 
-```Mathematica
+```mermaid
 sequenceDiagram
     autonumber
     participant Provider as API Sport (Webhook)
