@@ -131,6 +131,8 @@ Scenario: Modification de mise sur Score Exact réussie
   And Mon nouveau solde est de 30 Coins
   # Calcul : Solde initial (50) + Remboursement (100) - Nouvelle Mise (120) = 30.
 
+```
+```mermaid
 sequenceDiagram
     autonumber
     actor User as Joueur
