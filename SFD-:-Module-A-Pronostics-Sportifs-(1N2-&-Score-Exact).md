@@ -1,4 +1,4 @@
-# SFD : Module de Pronostics Sportifs (1N2 & Score Exact)
+# SFD : Module A Pronostics Sportifs (1N2 & Score Exact)
 
 **Version :** 1.0
 **État :** Validé pour Dév
