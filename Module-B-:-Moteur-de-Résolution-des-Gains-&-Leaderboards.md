@@ -1,4 +1,4 @@
-# SFD : Moteur de Résolution des Gains & Leaderboards
+# Module B Moteur de Résolution des Gains & Leaderboards
 
 **Version :** 1.0
 **État :** Validé pour Dév
