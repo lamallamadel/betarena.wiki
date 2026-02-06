@@ -103,6 +103,11 @@ Scenario: Scalabilité de la mise à jour
   Then Les gains sont distribués immédiatement (Priorité 1)
   But Le classement est mis à jour 2 minutes plus tard (Consistance éventuelle)
 
+```
+
+### 6. Diagramme de sequence (Mathematica)
+
+```Mathematica
 sequenceDiagram
     autonumber
     participant Provider as API Sport (Webhook)
