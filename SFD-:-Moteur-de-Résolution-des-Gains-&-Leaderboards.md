@@ -102,3 +102,54 @@ Scenario: Scalabilité de la mise à jour
   When Le match se termine
   Then Les gains sont distribués immédiatement (Priorité 1)
   But Le classement est mis à jour 2 minutes plus tard (Consistance éventuelle)
+
+sequenceDiagram
+    autonumber
+    participant Provider as API Sport (Webhook)
+    participant Worker as Resolution Worker
+    participant DB as PostgreSQL (Core)
+    participant Redis as Redis (Leaderboard)
+    participant Notif as Notification Service
+
+    Note over Provider, Worker: 1. Déclenchement (Fin du Match)
+
+    Provider->>Worker: POST /webhook/match-finished (MatchID, FinalScore, Events)
+    activate Worker
+    
+    Worker->>DB: UPDATE matches SET status='FINISHED'
+    
+    Note over Worker, DB: 2. Verrouillage & Récupération
+    
+    Worker->>DB: SELECT * FROM predictions WHERE match_id=ID AND status='PENDING'
+    DB-->>Worker: Liste des paris en attente
+
+    Note over Worker, DB: 3. Boucle de Résolution (Batch)
+
+    loop Pour chaque Pari
+        Worker->>Worker: Comparer Pronostic vs Résultat Officiel
+        
+        alt Pari GAGNANT
+            Worker->>DB: TRANSACTION START
+            Worker->>DB: UPDATE predictions SET status='WON'
+            Worker->>DB: UPDATE users SET coins = coins + Gain
+            Worker->>DB: UPDATE users SET correct_exact_scores + 1 (si applicable)
+            Worker->>DB: TRANSACTION COMMIT
+            Worker->>Notif: Enqueue "Tu as gagné X coins !"
+        else Pari PERDANT
+            Worker->>DB: UPDATE predictions SET status='LOST'
+        else Pari ANNULÉ (Ex: Joueur n'a pas tiré)
+            Worker->>DB: TRANSACTION START
+            Worker->>DB: UPDATE predictions SET status='VOID'
+            Worker->>DB: UPDATE users SET coins = coins + Mise (Remboursement)
+            Worker->>DB: TRANSACTION COMMIT
+        end
+    end
+
+    Note over Worker, Redis: 4. Mise à jour Classement (Async)
+
+    Worker->>Redis: ZADD leaderboard_season (Score=Coins, Member=UserID)
+    Worker->>Redis: ZADD leaderboard_global (Score=Coins, Member=UserID)
+    
+    Note right of Redis: Utilisation de ZSET pour tri performant
+    
+    deactivate Worker
