@@ -112,3 +112,52 @@
     "display_text": "But annulé - Hors jeu"
   }
 }
+```
+### 7. Critères d'Acceptation (Gherkin)
+```gherkin
+Scenario: Réception d'un But
+  Given Je suis sur le match "PSG - OM" (0-0)
+  When Le backend détecte un but pour le PSG
+  Then Le score passe à 1-0 avec une animation
+  And Une carte "But" s'ajoute en haut du flux
+  And Le téléphone vibre (Haptic feedback)
+
+Scenario: Annulation VAR
+  Given Le score est de 1-0 et l'événement "But" est affiché
+  When La VAR annule le but
+  Then Le score repasse à 0-0
+  And L'événement "But" reste visible mais devient barré (strikethrough)
+  And Une icône "VAR" apparaît à côté
+
+Scenario: Filtrage Touche
+  Given Le match est en cours
+  When Une "Touche" est signalée par le provider
+  Then Aucun événement n'est ajouté au flux (Filtrage Backend actif)
+
+### 8. Diagramme de Séquence (Architecture Proxy)
+```mermaid``
+sequenceDiagram
+    autonumber
+    participant App as App Mobile
+    participant WS as WebSocket Server
+    participant Back as Backend (Cron)
+    participant Provider as API Sport (Externe)
+
+    Note over Back, Provider: Boucle infinie (Toutes les 5s)
+
+    Back->>Provider: GET /fixtures/events (MatchID)
+    Provider-->>Back: JSON [Events List]
+    
+    Back->>Back: Diff (Nouveau vs DB) & Filtre (Whitelist)
+    
+    alt Nouvel Événement Majeur (ex: But)
+        Back->>DB: INSERT event
+        Back->>WS: PUBLISH match_123 (Payload)
+        WS-->>App: Broadcast (Event)
+        App->>App: Update UI & Vibrate
+    else Mise à jour Statut (ex: VAR Cancel)
+        Back->>DB: UPDATE event SET cancelled=true
+        Back->>WS: PUBLISH match_123 (Payload Update)
+        WS-->>App: Broadcast (Update)
+        App->>App: Update UI (Strike-through)
+    end
